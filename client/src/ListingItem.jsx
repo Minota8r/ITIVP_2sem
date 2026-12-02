@@ -1,6 +1,6 @@
 import { formatPrice, STATUSES } from './data';
 
-export default function ListingItem({ listing, isEditing, canModify, onEdit, onDelete, onToggleStatus }) {
+export default function ListingItem({ listing, isEditing, canModify, onEdit, onDelete, onToggleStatus, onChat }) {
   const date = new Date(listing.createdAt).toLocaleDateString('ru-RU');
   const classes = ['card', 'listing', `status-${listing.status}`];
   if (isEditing) classes.push('listing-editing');
@@ -24,17 +24,22 @@ export default function ListingItem({ listing, isEditing, canModify, onEdit, onD
         {listing.pending && <span className="pending-label">Сохранение…</span>}
       </div>
 
-      {canModify && (
+      {(canModify || onChat) && (
         <div className="actions">
-          <button type="button" onClick={() => onEdit(listing.id)} disabled={isEditing || listing.pending}>
-            Изменить
-          </button>
-          <button type="button" onClick={() => onToggleStatus(listing)} disabled={listing.pending}>
-            {listing.status === 'active' ? 'Продано' : 'Вернуть в активные'}
-          </button>
-          <button type="button" className="danger" onClick={() => onDelete(listing)} disabled={listing.pending}>
-            Удалить
-          </button>
+          {onChat && <button type="button" onClick={() => onChat(listing.id)}>Написать продавцу</button>}
+          {canModify && (
+            <>
+              <button type="button" onClick={() => onEdit(listing.id)} disabled={isEditing || listing.pending}>
+                Изменить
+              </button>
+              <button type="button" onClick={() => onToggleStatus(listing)} disabled={listing.pending}>
+                {listing.status === 'active' ? 'Продано' : 'Вернуть в активные'}
+              </button>
+              <button type="button" className="danger" onClick={() => onDelete(listing)} disabled={listing.pending}>
+                Удалить
+              </button>
+            </>
+          )}
         </div>
       )}
     </li>

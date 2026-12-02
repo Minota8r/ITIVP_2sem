@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { setUnauthorizedHandler } from './api';
+import Chat from './Chat';
 import ListingList from './ListingList';
 import Toasts from './Toasts';
 
@@ -15,6 +16,7 @@ function readUser() {
 
 export default function App() {
   const [user, setUser] = useState(readUser);
+  const [chatView, setChatView] = useState(null);
   const [toasts, setToasts] = useState([]);
   const nextToastId = useRef(1);
 
@@ -35,6 +37,7 @@ export default function App() {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
+    setChatView(null);
   }, []);
 
   useEffect(() => {
@@ -61,13 +64,24 @@ export default function App() {
               {user.name}
               {user.role === 'admin' && ' (администратор)'}
             </span>
+            <button type="button" onClick={() => setChatView(chatView ? null : {})}>
+              {chatView ? 'К объявлениям' : 'Сообщения'}
+            </button>
             <button type="button" onClick={logout}>
               Выйти
             </button>
           </div>
         )}
       </header>
-      <ListingList user={user} onLogin={handleLogin} notify={notify} />
+      <div hidden={Boolean(chatView)}>
+        <ListingList
+          user={user}
+          onLogin={handleLogin}
+          notify={notify}
+          onChat={(listingId) => setChatView({ listingId })}
+        />
+      </div>
+      {user && <Chat user={user} view={chatView} onListView={() => setChatView({})} onLogout={logout} />}
       <Toasts toasts={toasts} onClose={closeToast} />
     </>
   );

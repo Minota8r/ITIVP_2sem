@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000'
+  baseURL: API_URL
 });
 
 let onUnauthorized = () => {};
@@ -39,6 +41,15 @@ export const updateListing = (id, listing) =>
   api.put(`/listings/${id}`, listing).then((response) => response.data);
 
 export const deleteListing = (id) => api.delete(`/listings/${id}`);
+
+export const fetchConversations = (signal) =>
+  api.get('/conversations', { signal }).then((response) => response.data);
+
+export const openConversation = (listingId, signal) =>
+  api.post('/conversations', { listingId }, { signal }).then((response) => response.data);
+
+export const fetchMessages = (conversationId, signal) =>
+  api.get(`/conversations/${conversationId}/messages`, { signal }).then((response) => response.data);
 
 export const isCancel = axios.isCancel;
 

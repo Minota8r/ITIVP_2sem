@@ -32,7 +32,7 @@ function canModify(user, listing) {
   return Boolean(user) && (user.role === 'admin' || user.id === listing.userId);
 }
 
-export default function ListingList({ user, onLogin, notify }) {
+export default function ListingList({ user, onLogin, notify, onChat }) {
   const [listings, setListings] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(null);
@@ -213,6 +213,7 @@ export default function ListingList({ user, onLogin, notify }) {
                 onEdit={setEditingId}
                 onDelete={handleDelete}
                 onToggleStatus={handleToggleStatus}
+                onChat={user && user.id !== listing.userId && !listing.pending ? onChat : null}
               />
             ))}
           </ul>
